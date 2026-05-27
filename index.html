@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance Log System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="app-container">
+        <header>
+            <h1>Attendance Portal</h1>
+            <p>Verify your identity and location to log hours</p>
+        </header>
+
+        <div class="camera-box">
+            <div class="camera-placeholder-text">
+                Waiting for camera permission...
+            </div>
+        </div>
+
+        <div class="info-panel">
+            <div class="info-row">
+                <span class="info-label">GPS Location:</span>
+                <span class="info-value" id="location-display">Waiting for fix...</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Current Time:</span>
+                <span class="info-value" id="time-display">--:--:--</span>
+            </div>
+        </div>
+<div class="input-container" style="margin-bottom: 15px;">
+    <label for="employeeName" style="display: block; font-weight: bold; margin-bottom: 5px;">Employee Name:</label>
+    <input type="text" id="employeeName" placeholder="Enter your full name" style="width: 100%; padding: 10px; border-radius: 5px; border: 1px solid #ccc; box-sizing: border-box;">
+</div>
+        <div class="action-buttons">
+            <button class="btn btn-in" id="btn-timein">Time In</button>
+            <button class="btn btn-out" id="btn-timeout">Time Out</button>
+        </div>
+    </div>
+
+   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.43.4/dist/umd/supabase.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.js"></script>
+
+    <script src="script.js"></script>
+</body>
+</html>
