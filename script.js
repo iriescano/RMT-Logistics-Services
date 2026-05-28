@@ -110,30 +110,85 @@ window.addEventListener('DOMContentLoaded', () => {
     initLocation();
     startVideo();
 });
-// --- BUTTON CLICK HANDLERS ---
+// ---  BUTTON CLICK HANDLERS ---
+
+// Helper function to capture frame from video and upload to Supabase Storage
+async function captureAndUploadPhoto(employeeName) {
+    const canvas = document.getElementById('capture-canvas');
+    if (!canvas || !video) return null;
+
+    const context = canvas.getContext('2d');
+    // Draw the current video frame onto the hidden canvas
+    context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+    // Convert canvas image into a data Blob (file object)
+    return new Promise((resolve) => {
+        canvas.toBlob(async (blob) => {
+            if (!blob) {
+                console.error("Failed to capture image blob.");
+                resolve(null);
+                return;
+            }
+
+            // Create a unique filename using employee name and current timestamp
+            const fileName = `${employeeName.replace(/\s+/g, '_')}_${Date.now()}.jpg`;
+
+            try {
+                // 1. Upload raw image to Supabase Storage Bucket
+                const { data, error } = await supabaseClient
+                    .storage
+                    .from('employee-snaps')
+                    .upload(fileName, blob, { contentType: 'image/jpeg' });
+
+                if (error) throw error;
+
+                // 2. Retrieve public URL link for the uploaded photo
+                const { data: publicUrlData } = supabaseClient
+                    .storage
+                    .from('employee-snaps')
+                    .getPublicUrl(fileName);
+
+                resolve(publicUrlData.publicUrl);
+            } catch (err) {
+                console.error("Photo upload failed:", err.message);
+                resolve(null);
+            }
+        }, 'image/jpeg');
+    });
+}
 
 // 1. Time In Button Action
 document.getElementById('btn-timein')?.addEventListener('click', async () => {
     const timeDisplay = document.getElementById('time-display')?.textContent;
-    const currentLoc = document.getElementById('location-display')?.textContent;
+    const currentLoc = locationDisplay?.textContent;
     
-    // Employee name
     const nameInput = document.getElementById('employeeName');
     const employeeName = nameInput ? nameInput.value.trim() : '';
 
-    // Gate 1: Check if Name is missing
     if (!employeeName) {
         alert("Please enter your name before timing in!");
         return;
     }
 
-    // Gate 2: Check if Camera is missing/blocked
     if (!isCameraActive) {
         alert("Security Violation: You must enable and open your webcam to log your attendance!");
         return;
     }
 
-    alert(`Attempting Time In for ${employeeName}\nat ${timeDisplay}\nLocation: ${currentLoc}`);
+    // Show loading indicator since image upload takes a second
+    const originalText = document.getElementById('btn-timein').textContent;
+    document.getElementById('btn-timein').textContent = "Processing... Please wait.";
+    document.getElementById('btn-timein').disabled = true;
+
+    // Trigger photo capture and upload
+    const photoUrl = await captureAndUploadPhoto(employeeName);
+
+    if (!photoUrl) {
+        alert("Security Error: Image capture failed. Please try again.");
+        document.getElementById('btn-timein').textContent = originalText;
+        document.getElementById('btn-timein').disabled = false;
+        return;
+    }
 
     try {
         const { data, error } = await supabaseClient
@@ -143,41 +198,54 @@ document.getElementById('btn-timein')?.addEventListener('click', async () => {
                     name: employeeName, 
                     type: 'Time In',
                     time: timeDisplay,
-                    location: currentLoc
+                    location: currentLoc,
+                    photo_url: photoUrl // 🔗 Save image link into database table row
                 }
             ]);
 
         if (error) throw error;
-        alert("Time In logged successfully!");
-        if (nameInput) nameInput.value = ''; // Clear input on success
+        alert("Time In and Photo logged successfully!");
+        if (nameInput) nameInput.value = ''; 
     } catch (err) {
         console.error("Error logging Time In:", err.message);
         alert(`Failed to save: ${err.message}`);
+    } finally {
+        document.getElementById('btn-timein').textContent = originalText;
+        document.getElementById('btn-timein').disabled = false;
     }
 });
 
 // 2. Time Out Button Action
 document.getElementById('btn-timeout')?.addEventListener('click', async () => {
     const timeDisplay = document.getElementById('time-display')?.textContent;
-    const currentLoc = document.getElementById('location-display')?.textContent;
+    const currentLoc = locationDisplay?.textContent;
     
-    //  Grab employee name
     const nameInput = document.getElementById('employeeName');
     const employeeName = nameInput ? nameInput.value.trim() : '';
 
-    // Gate 1: Check if Name is missing
     if (!employeeName) {
         alert("Please enter your name before timing out!");
         return;
     }
 
-    // Gate 2: Check if Camera is missing/blocked
     if (!isCameraActive) {
         alert("Security Violation: You must enable and open your webcam to log your attendance!");
         return;
     }
 
-    alert(`Attempting Time Out for ${employeeName}\nat ${timeDisplay}\nLocation: ${currentLoc}`);
+    const originalText = document.getElementById('btn-timeout').textContent;
+    document.getElementById('btn-timeout').textContent = "Processing... Please wait.";
+    document.getElementById('btn-timeout').disabled = true;
+
+    //  Trigger photo capture and upload
+    const photoUrl = await captureAndUploadPhoto(employeeName);
+
+    if (!photoUrl) {
+        alert("Security Error: Image capture failed. Please try again.");
+        document.getElementById('btn-timeout').textContent = originalText;
+        document.getElementById('btn-timeout').disabled = false;
+        return;
+    }
 
     try {
         const { data, error } = await supabaseClient
@@ -187,15 +255,24 @@ document.getElementById('btn-timeout')?.addEventListener('click', async () => {
                     name: employeeName, 
                     type: 'Time Out',
                     time: timeDisplay,
-                    location: currentLoc
+                    location: currentLoc,
+                    photo_url: photoUrl // 🔗 Save image link into database table row
                 }
             ]);
 
         if (error) throw error;
-        alert("Time Out logged successfully!");
-        if (nameInput) nameInput.value = ''; // Clear input on success
+        alert("Time Out and Photo logged successfully!");
+        if (nameInput) nameInput.value = ''; 
     } catch (err) {
         console.error("Error logging Time Out:", err.message);
         alert(`Failed to save: ${err.message}`);
+    } finally {
+        document.getElementById('btn-timeout').textContent = originalText;
+        document.getElementById('btn-timeout').disabled = false;
     }
 });
+
+
+// ---  APP INITIALIZATION ---
+startVideo();
+initLocation();
