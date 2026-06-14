@@ -1,18 +1,25 @@
-
 :root {
-    --bg-color: #fcfbf9;             
-    --card-bg: #ffffff;             
-    --text-main: #3e2723;           
-    --text-muted: #706e6b;          
-    --panel-bg: #f5f4f0;            
-    --border-color: #e6e4de;        
-    
+    --bg-color: #fcfbf9;
+    --card-bg: #ffffff;
+    --text-main: #3e2723;
+    --text-muted: #706e6b;
+    --panel-bg: #f5f4f0;
+    --border-color: #e6e4de;
+
     /* Brand Accents */
-    --coral-primary: #ff7f66;       
-    --pastel-red: #ffb3b3;          
-    --light-yellow: #fff9db;        
-    --button-in-bg: #e06d53;        
-    --button-out-bg: #5d4037;       
+    --coral-primary: #ff7f66;
+    --pastel-red: #ffb3b3;
+    --light-yellow: #fff9db;
+    --button-in-bg: #e06d53;
+    --button-out-bg: #5d4037;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html, body {
+    height: 100%;
 }
 
 body {
@@ -20,80 +27,120 @@ body {
     background-color: var(--bg-color);
     color: var(--text-main);
     margin: 0;
-    padding: 20px;
+    padding: 0;
     display: flex;
     justify-content: center;
-    align-items: center;
+    align-items: stretch;
     min-height: 100vh;
+    min-height: 100dvh; /* respects mobile browser chrome */
+    overflow-x: hidden;
 }
 
 .app-container {
     width: 100%;
     max-width: 440px;
     background: var(--card-bg);
-    border: 1px solid var(--border-color);
-    border-radius: 20px;
-    box-shadow: 0 10px 30px rgba(93, 64, 55, 0.08); 
-    padding: 32px;
-    box-sizing: border-box;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 16px 20px;
+    padding-top: max(16px, env(safe-area-inset-top));
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow-y: auto;
+}
+
+@media (min-width: 480px) {
+    body {
+        padding: 20px;
+        align-items: center;
+    }
+    .app-container {
+        border: 1px solid var(--border-color);
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(93, 64, 55, 0.08);
+        padding: 24px;
+        min-height: auto;
+        max-height: 95vh;
+    }
 }
 
 header {
     text-align: center;
-    margin-bottom: 28px;
+    margin-bottom: 12px;
+    flex-shrink: 0;
+}
+
+.logo {
+    max-width: 120px;
+    height: auto;
+    margin-bottom: 6px;
 }
 
 header h1 {
-    font-size: 1.65rem;
+    font-size: 1.3rem;
     font-weight: 700;
-    margin: 0 0 6px 0;
-    color: var(--button-out-bg); 
+    margin: 0 0 4px 0;
+    color: var(--button-out-bg);
 }
 
 header p {
-    font-size: 0.9rem;
+    font-size: 0.8rem;
     margin: 0;
-    color: var(--text-muted); 
+    color: var(--text-muted);
 }
-
 
 .camera-box {
     width: 100%;
     aspect-ratio: 4 / 3;
-    background-color: #2b2625;      
-    border-radius: 16px;
+    max-height: 38vh;
+    background-color: #2b2625;
+    border-radius: 14px;
     position: relative;
     overflow: hidden;
     display: flex;
     justify-content: center;
     align-items: center;
-    margin-bottom: 24px;
-    border: 3px solid var(--light-yellow); 
+    margin-bottom: 12px;
+    border: 3px solid var(--light-yellow);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    flex-shrink: 0;
+}
+
+/* Mirror the camera feed so it behaves like a selfie camera */
+.camera-box video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scaleX(-1);
 }
 
 .camera-placeholder-text {
     color: #ccbfae;
-    font-size: 0.9rem;
+    font-size: 0.85rem;
     font-weight: 500;
     text-align: center;
     z-index: 1;
+    padding: 0 10px;
 }
-
 
 .info-panel {
     background-color: var(--light-yellow);
-    border: 1px solid #f1e7bc;    
-    border-radius: 14px;
-    padding: 16px;
-    margin-bottom: 28px;
+    border: 1px solid #f1e7bc;
+    border-radius: 12px;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    flex-shrink: 0;
 }
 
 .info-row {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 8px 0;
+    padding: 6px 0;
+    gap: 8px;
 }
 
 .info-row:not(:last-child) {
@@ -101,31 +148,64 @@ header p {
 }
 
 .info-label {
-    font-size: 0.8rem;
+    font-size: 0.72rem;
     font-weight: 600;
-    color: var(--text-muted); 
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+}
+
+.info-value {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--text-main);
+    text-align: right;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 65%;
+}
+
+.input-container {
+    margin-bottom: 10px;
+    flex-shrink: 0;
+}
+
+.input-container label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 4px;
+    font-size: 0.78rem;
+    color: var(--text-muted);
     text-transform: uppercase;
     letter-spacing: 0.03em;
 }
 
-.info-value {
-    font-size: 0.95rem;
-    font-weight: 700;
-    color: var(--text-main);  
+.input-container input {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+    box-sizing: border-box;
+    font-size: 0.9rem;
+    font-family: inherit;
+    background-color: var(--card-bg);
+    color: var(--text-main);
 }
-
 
 .action-buttons {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 16px;
+    gap: 12px;
+    flex-shrink: 0;
 }
 
 .btn {
     font-family: inherit;
-    font-size: 0.95rem;
+    font-size: 0.9rem;
     font-weight: 700;
-    padding: 16px;
+    padding: 14px;
     border: none;
     border-radius: 12px;
     cursor: pointer;
@@ -136,6 +216,10 @@ header p {
     transform: scale(0.97);
 }
 
+.btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
 
 .btn-in {
     background-color: var(--coral-primary);
@@ -148,7 +232,6 @@ header p {
     box-shadow: 0 6px 16px rgba(255, 127, 102, 0.3);
 }
 
-
 .btn-out {
     background-color: var(--button-out-bg);
     color: white;
@@ -159,7 +242,6 @@ header p {
     background-color: #4e342e;
     box-shadow: 0 6px 16px rgba(93, 64, 55, 0.3);
 }
-
 
 canvas {
     filter: drop-shadow(0 0 4px var(--coral-primary));
